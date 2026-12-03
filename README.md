@@ -2,14 +2,14 @@
 
 Calculate probabilities for a finite deck of physical copies, overlapping memberships and goals, with optional draws, random-discard reveals, searches and excavations. Results preserve exact rational values and distinguish a proven physical probability from a faster projection or certified interval.
 
-The package targets **.NET 10** and uses only the .NET base class library. Its public namespace and assembly name are `CardProbability`. The stable version is **`1.0.0`**.
+The package targets **.NET 10** and uses only the .NET base class library. Its public namespace and assembly name are `CardProbability`. The stable version is **`1.1.0`**.
 
 ## Install
 
 In a .NET 10 project:
 
 ```sh
-dotnet add package CardProbability.Engine --version 1.0.0
+dotnet add package CardProbability.Engine --version 1.1.0
 ```
 
 ## Calculate an opening hand
