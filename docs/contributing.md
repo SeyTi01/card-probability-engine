@@ -13,7 +13,7 @@ dotnet build CardProbability.slnx --configuration Release
 dotnet test tests/CardProbability.EngineTests --configuration Release
 dotnet run --project samples/BasicCalculation
 dotnet run --project samples/SupportedEffects
-node scripts/validate.mjs --version 1.0.0 --output artifacts
+node scripts/validate.mjs --version 1.1.0 --output artifacts
 ```
 
 `validate.mjs` builds the library, runs the complete neutral suite and public samples, and packs the Release package once. It inspects the NuGet package and symbols, including TFM, XML documentation, README/license, repository commit, dependency metadata and portable-PDB Source Link. It then restores the public consumer and both samples from that package into fresh temporary projects and a fresh cache outside the source graph. The artifact directory contains the `.nupkg`, `.snupkg`, `manifest.json` and `SHA256SUMS`.
@@ -23,7 +23,7 @@ The public consumer must remain public-only. It checks independently counted fra
 Source-project references are convenient for development but do not prove package consumption. To recheck existing artifacts without rebuilding:
 
 ```sh
-node scripts/verify-artifact.mjs artifacts 1.0.0 SOURCE_COMMIT NUPKG_SHA256
+node scripts/verify-artifact.mjs artifacts 1.1.0 SOURCE_COMMIT NUPKG_SHA256
 ```
 
 Replace the final two arguments with the candidate's source commit and expected SHA-256. Preserve independent mathematical expectations when adding regression coverage; deriving expected values from the implementation under test does not validate its semantics.
