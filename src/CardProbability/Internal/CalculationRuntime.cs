@@ -8,8 +8,6 @@ using CardProbability.Internal.DrawResolution;
 namespace CardProbability.Internal;
 
 internal sealed class CalculationRuntime {
-    // Worker entry points select bounded Fast or unlimited physical Exact.
-    // Native callers retain their explicitly selected synchronous work policy.
     internal ProbabilityCalculationResult CalculateWithBudget(
         List<Card> deck,
         List<Combo> combos,
@@ -183,21 +181,33 @@ internal sealed class CalculationRuntime {
         if (physicalFast || mode is not (CalculationModel.Fast or CalculationModel.Exact) || options?.CertifySearchAvailability == true) {
             return null;
         }
-        // Sparse reveal packages are inexpensive enough to count physically in
-        // Fast. Keep its configured Work and Storage checks on the exact route.
         long revealCopies = 0;
+        bool hasSearch = false;
         foreach (Card card in deck) {
-            if (card.Active && card.IsRandomDiscardReveal) {
+            if (!card.Active || card.Copies == 0) {
+                continue;
+            }
+            if (card.IsRandomDiscardReveal) {
                 revealCopies += card.Copies;
             }
+            hasSearch |= card.Search is not null;
         }
         if (revealCopies == 0) {
             return null;
         }
         budget.Spend(deck.Count);
+        bool exhaustive = mode == CalculationModel.Exact || revealCopies <= 2;
+        bool allowContinuation = mode == CalculationModel.Fast && hasSearch && options?.ContinueExactOnWorkLimit == true;
+        budget.AllowExactContinuation = allowContinuation && exhaustive;
         PostDrawCalculation calculation = new(deck, handSize, budget, options?.DrawActivationPriority);
-        PostDrawCalculation.SymbolicRevealResult? result = calculation.TryCountSymbolicReveal(combos, groups, exhaustive: mode == CalculationModel.Exact || revealCopies <= 2);
-        return result is null ? null : RevealCertificate.Complete(result.Wins, result.Resolved, result.Denominator, combos, groups, unionOnly, budget, mode);
+        PostDrawCalculation.SymbolicRevealResult? result = calculation.TryCountSymbolicReveal(combos, groups, exhaustive);
+        if (result is null) {
+            // Outside the symbolic solver, reveal searches always count physical
+            // survivors, even for mixtures that could have used bounded Fast.
+            budget.AllowExactContinuation = allowContinuation;
+            return null;
+        }
+        return RevealCertificate.Complete(result.Wins, result.Resolved, result.Denominator, combos, groups, unionOnly, budget, mode);
     }
 
     private static void ValidateMode(RuntimeOptions? options) {

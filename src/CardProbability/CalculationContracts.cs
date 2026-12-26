@@ -86,6 +86,10 @@ public sealed class CalculationOptions {
     public CalculationMode Mode { get; }
     /// <summary>Request-local work and per-structure storage limits.</summary>
     public ExecutionPolicy Policy { get; }
+    /// <summary>Allow a Fast physical reveal-and-search count to continue with unlimited Work when its next charge would exceed the finite allowance.</summary>
+    /// <remarks>Off by default. Only applies once Fast and Exact share an exhaustive count.
+    /// Storage limits, cancellation and the requested mode stay in effect. Other routes retain their usual limits.</remarks>
+    public bool ContinueExactOnWorkLimit { get; init; }
     /// <summary>Source order within each draw/search phase.</summary>
     public ActivationOrder ActivationOrder { get; }
     /// <summary>Unique declared entry IDs, highest priority first; ignored for ordering in EncounterOrder mode.</summary>
@@ -147,7 +151,12 @@ public sealed record GroupProbability(string Id, int GoalCount, ProbabilityValue
 /// <param name="RemainingWork">Remaining finite allowance, or null for unlimited work.</param>
 /// <param name="PeakEntries">Largest observed entry count of an individual checked structure.</param>
 /// <param name="PeakCells">Largest observed 32-bit cell count of an individual checked structure.</param>
-public sealed record CalculationMetrics(long WorkSpent, long? RemainingWork, long PeakEntries, long PeakCells);
+public sealed record CalculationMetrics(long WorkSpent, long? RemainingWork, long PeakEntries, long PeakCells) {
+    /// <summary>Work already charged when an eligible Fast count continued, or null if no continuation occurred.</summary>
+    /// <remarks>A charge can span the limit. WorkSpent includes the prefix and the full charge once.
+    /// RemainingWork is null after continuation.</remarks>
+    public long? WorkAtExactContinuation { get; init; }
+}
 
 /// <summary>A synchronous terminal outcome. Failure outcomes contain no probability rows.</summary>
 /// <param name="Status">Primary completion or failure status.</param>

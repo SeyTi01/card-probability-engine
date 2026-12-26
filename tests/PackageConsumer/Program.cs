@@ -66,6 +66,26 @@ Fraction(Completed(reveal, CalculationMode.Exact).Total!, 11, 24, "matching reve
 Union(reveal, CalculationMode.Fast, 11, 24, "physical fast reveal");
 Fraction(Completed(reveal, CalculationMode.OpeningHand).Total!, 1, 2, "opening hand suppresses reveal");
 
+CalculationRequest revealSearch = new(
+    [new("source", 1, new(ActivationLimit: null) { RandomDiscardReveal = true }) { RevealIdentity = "echo" },
+        new("search", 1, new(Search: new(new("targets")))), new("prize", 1), new("blank", 1)],
+    2,
+    [new("prize", [Requirement.OfEntry("prize")])],
+    [new("targets", ["prize"])]
+);
+// All three pairs without the reveal succeed. Paired with search, prize or
+// blank, the reveal wins with probability 3/4, 1/2 or 1/2 respectively.
+CalculationResult physical = Completed(revealSearch, CalculationMode.Exact);
+ExecutionPolicy shortByOne = new(physical.Metrics.WorkSpent - 1);
+Failure(CalculationEngine.Calculate(revealSearch, new(CalculationMode.Fast, shortByOne)), CalculationStatus.WorkLimit);
+CalculationResult continued = CalculationEngine.Calculate(revealSearch, new(CalculationMode.Fast, shortByOne) {
+    ContinueExactOnWorkLimit = true
+});
+Require(continued.Status == CalculationStatus.Completed && continued.Mode == CalculationMode.Fast, "opt-in Fast continuation");
+Require(continued.Metrics.WorkAtExactContinuation.HasValue && continued.Metrics.WorkSpent == physical.Metrics.WorkSpent,
+    "one physical count including the bounded prefix");
+Fraction(continued.Total!, 19, 24, "physical reveal and search continuation");
+
 CalculationRequest seven = new([new("lantern", 2), new("stone", 8)], 7, [new Goal("light", [Requirement.OfEntry("lantern")])]);
 // Complement: all-stone hands C(8,7), out of C(10,7).
 Fraction(Completed(seven, CalculationMode.OpeningHand).Total!, Choose(10, 7) - Choose(8, 7), Choose(10, 7), "seven-card opening hand");

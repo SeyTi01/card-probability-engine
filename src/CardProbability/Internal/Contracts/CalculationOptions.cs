@@ -6,5 +6,6 @@ namespace CardProbability.Internal.Contracts;
 internal sealed record CalculationOptions(
     DrawActivationPriority? DrawActivationPriority = null,
     bool CertifySearchAvailability = false,
-    CalculationModel Mode = CalculationModel.Fast
+    CalculationModel Mode = CalculationModel.Fast,
+    bool ContinueExactOnWorkLimit = false
 );

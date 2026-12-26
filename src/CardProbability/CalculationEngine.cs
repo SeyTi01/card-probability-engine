@@ -48,7 +48,12 @@ public static class CalculationEngine {
                 options.ActivationOrder == ActivationOrder.Priority ? M.DrawActivationMode.CustomPriority : M.DrawActivationMode.EncounterOrder,
                 options.PriorityEntryIds
             );
-            C.CalculationOptions execution = new(priority, options.Mode == CalculationMode.OptimisticSearchProjection, mode);
+            C.CalculationOptions execution = new(
+                priority,
+                options.Mode == CalculationMode.OptimisticSearchProjection,
+                mode,
+                options.ContinueExactOnWorkLimit
+            );
             CalculationRuntime runtime = new();
             C.ProbabilityCalculationResult result = unionOnly
                 ? runtime.CalculateUnionWithBudget(prepared.Cards, prepared.Combos, request.HandSize, budget, execution)
@@ -107,7 +112,9 @@ public static class CalculationEngine {
             return Failure(CalculationStatus.InvalidInput, exception.Message);
         }
 
-        CalculationMetrics Metrics() => new(budget?.Spent ?? 0, budget?.Remaining, budget?.PeakEntries ?? 0, budget?.PeakCells ?? 0);
+        CalculationMetrics Metrics() => new(budget?.Spent ?? 0, budget?.Remaining, budget?.PeakEntries ?? 0, budget?.PeakCells ?? 0) {
+            WorkAtExactContinuation = budget?.WorkAtExactContinuation
+        };
         CalculationResult Failure(CalculationStatus status, string detail) => new(status, options.Mode, scope, detail, null, null, [], [], Metrics());
     }
 
