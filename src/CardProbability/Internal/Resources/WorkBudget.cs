@@ -27,6 +27,8 @@ internal sealed class WorkBudget(CalculationWorkPolicy policy, CalculationStorag
 
     internal long? Allowance => policy.IsUnlimited ? null : policy.WorkUnits;
     internal long? Remaining => _remaining;
+    internal bool AllowExactContinuation { get; set; }
+    internal long? WorkAtExactContinuation { get; private set; }
 
     internal long Spent => _spent;
     internal CalculationStoragePolicy StoragePolicy => _storagePolicy;
@@ -40,11 +42,16 @@ internal sealed class WorkBudget(CalculationWorkPolicy policy, CalculationStorag
         }
 
         if (_remaining is long remaining) {
-            if (units > remaining) {
+            if (units <= remaining) {
+                _remaining = remaining - units;
+            }
+            else if (AllowExactContinuation) {
+                WorkAtExactContinuation = _spent;
+                _remaining = null;
+            }
+            else {
                 throw new ProbabilityCalculationLimitException();
             }
-
-            _remaining = remaining - units;
         }
 
         // Telemetry saturates; exhaustion is decided only by the finite remainder.
@@ -59,7 +66,7 @@ internal sealed class WorkBudget(CalculationWorkPolicy policy, CalculationStorag
             throw new ArgumentOutOfRangeException(nameof(units), units, "Work units must be nonnegative.");
         }
 
-        if (_remaining is long remaining && units > remaining) {
+        if (_remaining is long remaining && units > remaining && !AllowExactContinuation) {
             throw new ProbabilityCalculationLimitException();
         }
     }

@@ -31,6 +31,8 @@ Fast can prove exactness. Search-only requests and supported excavation requests
 
 Work is deterministic operation accounting, not elapsed time. With no explicit policy, `Fast` has a 150,000,000-unit allowance; other modes use unlimited Work. An explicit `new ExecutionPolicy()` also uses unlimited Work, including when supplied to Fast.
 
+Hosts that already authorize unlimited Exact fallback can [opt in to continuation](generic-calculation-api.md#continuing-an-exact-count-at-the-fast-work-limit) for exhaustive Fast counts with random-discard reveals and searches. The engine keeps the live count when the next charge would exceed the allowance. Only Work becomes unlimited. The selected Storage limits and cooperative cancellation still apply.
+
 Default per-structure Storage limits are 32,768 entries and 262,144 32-bit cells. Both limits are configurable positive integers and include retained integer payload in relevant structures. They are not total process-memory limits: several structures, temporary state and object overhead can coexist. Increasing Work does not resolve a Storage limit, and increasing either resource does not guarantee practical completion.
 
 The weighted search counter can retain more subproblems at larger limits: up to 2,048 at the default limits, 8,192 at 65,536 entries / 524,288 cells, and 16,384 at 131,072 entries / 1,048,576 cells. Retention remains bounded by both entries and integer payload. A full optional cache stops retaining results without changing their mathematical counts. These thresholds are implementation details, not a promise of speed or permanent cache sizes.

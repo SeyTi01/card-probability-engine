@@ -199,6 +199,23 @@ Failure results have null `Total`/`Accuracy` and empty `Goals`/`Groups`. `Detail
 
 `CalculationEngine.Assess` returns conservative structural guidance (`ElevatedRisk`), not a completion prediction or Work estimate. **False means no warning was produced**: invalid, unsupported and assessment-budget-limited inputs can also return false. Assessment has its own bounded budget and is not input validation or a guarantee that the calculation will finish. Always handle the terminal result.
 
+### Continuing an exact count at the Fast Work limit
+
+If your host would automatically retry Fast with unlimited-Work Exact, it can authorize the engine to finish an eligible count in the same call.
+
+```csharp
+CalculationOptions options = new(CalculationMode.Fast, new ExecutionPolicy(WorkUnits: 600_000_000)) {
+    ContinueExactOnWorkLimit = true
+};
+CalculationResult result = CalculationEngine.Calculate(request, options, cancellationToken);
+```
+
+This option defaults to `false` and also applies to `CalculateUnion`. It takes effect only on a shared exhaustive path with active random-discard reveals and searches. The first charge that would exceed the finite allowance switches that count to unlimited Work. The same physical states, activation order, Storage limits and cancellation token remain in use. Finishing exactly at the allowance needs no continuation.
+
+`Mode` stays `Fast`. A continued count either completes with exact proof or fails without rows. `Metrics.WorkAtExactContinuation` records Work charged before the crossing charge, so it can be less than the allowance. It is null if the count never continued. After continuation, `RemainingWork` is null and `WorkSpent` includes the prefix once.
+
+Keep the host's fallback for other outcomes. Request preparation can still exhaust Work before route selection. Bounded reveal estimates and optimistic search projections retain the Fast allowance. The option never starts a second calculation or changes the limits of an explicit Exact call.
+
 ## Supported operations and boundaries
 
 `EffectPlan` is a closed declarative instruction set: exactly one draw, random-discard reveal, search or excavation operation per source. It has no callbacks. Draw plans can express activation limits, hand and hidden-deck costs, post-draw removals and hidden milling, first-activation rules, and draw-blocking constraints. Search plans can express target eligibility, alternative modes, and mode activation limits. Excavation can reveal a fixed positive number and keep one, with an optional no-prior-effect-draw condition.

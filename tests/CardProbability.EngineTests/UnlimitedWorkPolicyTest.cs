@@ -46,6 +46,25 @@ internal sealed class UnlimitedWorkPolicyTest {
     }
 
     [Test]
+    public void OnlyAnActualChargeCanStartContinuationAndCancellationStillApplies() {
+        using CancellationTokenSource cancellation = new();
+        WorkBudget budget = new(new(10), cancellationToken: cancellation.Token) { AllowExactContinuation = true };
+        budget.Spend(7);
+        budget.EnsureAvailable(20);
+        Assert.That(budget.Remaining, Is.EqualTo(3));
+        Assert.That(budget.WorkAtExactContinuation, Is.Null);
+
+        budget.Spend(5);
+        budget.Spend(2);
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() => budget.Spend(1));
+        Assert.Throws<OperationCanceledException>(() => budget.CheckStorage(1, 1));
+        Assert.That(budget.Spent, Is.EqualTo(14));
+        Assert.That(budget.WorkAtExactContinuation, Is.EqualTo(7));
+        Assert.That(budget.Remaining, Is.Null);
+    }
+
+    [Test]
     public void CustomStoragePolicyRemainsBoundedByArrayCapacity() {
         CalculationStoragePolicy storage = new(long.MaxValue, long.MaxValue);
         WorkBudget budget = new(CalculationWorkPolicy.Unlimited, storage);

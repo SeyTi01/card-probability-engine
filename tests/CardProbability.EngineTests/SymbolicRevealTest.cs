@@ -11,7 +11,7 @@ namespace CardProbability.EngineTests;
 
 [TestFixture]
 public sealed class SymbolicRevealTest {
-    private static EngineCase MaskedCase(bool ranked = false) {
+    internal static EngineCase MaskedCase(bool ranked = false) {
         DeckEntry[] entries = [
             new("r", 1, new(ActivationLimit: null) { RandomDiscardReveal = true }) { RevealIdentity = "r" },
             new("filter", 1, new(DrawCount: 2, ActivationLimit: null, RemovalCount: 1, RemovalEligibility: new("left"))),
